@@ -4,6 +4,8 @@ DJA = DJA or {}
 
 local PREFIX = "|cffd7a64aDad Jokes of Azeroth|r"
 local jokeBag = {}
+local cycleUsed = {}
+local bagContext = nil
 local lastJokeId = nil
 local lastSentAt = 0
 local SEND_COOLDOWN = 2
@@ -68,7 +70,19 @@ local function GetPlayerClass()
     return nil
 end
 
-local function GetJokeWeight(joke, faction, zone)
+local function ContainsValue(values, target)
+    if type(values) ~= "table" then
+        return false
+    end
+    for index = 1, #values do
+        if values[index] == target then
+            return true
+        end
+    end
+    return false
+end
+
+local function GetJokeWeight(joke, faction, race, class, zone)
     local weight = 1
 
     if joke.zone and zone and joke.zone == zone then
@@ -76,9 +90,8 @@ local function GetJokeWeight(joke, faction, zone)
     end
 
     if joke.targetFaction then
-        if faction == "Alliance" and joke.targetFaction == "Horde" then
-            weight = weight + 5
-        elseif faction == "Horde" and joke.targetFaction == "Alliance" then
+        if (faction == "Alliance" and joke.targetFaction == "Horde")
+            or (faction == "Horde" and joke.targetFaction == "Alliance") then
             weight = weight + 5
         elseif faction and joke.targetFaction == faction then
             weight = weight + 0.25
@@ -87,34 +100,57 @@ local function GetJokeWeight(joke, faction, zone)
         weight = weight + 2
     end
 
+    if joke.targetRace and race and joke.targetRace == race then
+        weight = weight + 4
+    elseif ContainsValue(joke.targetRaces, race) then
+        weight = weight + 4
+    end
+
+    if joke.targetClass and class and joke.targetClass == class then
+        weight = weight + 4
+    elseif ContainsValue(joke.targetClasses, class) then
+        weight = weight + 4
+    end
+
     return weight
 end
 
-local function BuildJokeBag()
-    local jokes = DJA.Jokes or {}
+local function GetContext()
     local faction = GetPlayerFaction()
+    local race = GetPlayerRace()
+    local class = GetPlayerClass()
     local zone = GetPlayerZone()
+    local signature = table.concat({
+        faction or "",
+        race or "",
+        class or "",
+        zone or "",
+    }, "|")
+    return faction, race, class, zone, signature
+end
+
+local function BuildJokeBag(excluded)
+    local jokes = DJA.Jokes or {}
+    local faction, race, class, zone, signature = GetContext()
     local candidates = {}
     local totalWeight = 0
 
     for index = 1, #jokes do
-        local joke = jokes[index]
-        local weight = GetJokeWeight(joke, faction, zone)
-        totalWeight = totalWeight + weight
-        candidates[#candidates + 1] = {
-            index = index,
-            weight = weight,
-        }
+        if not excluded or not excluded[index] then
+            local joke = jokes[index]
+            local weight = GetJokeWeight(joke, faction, race, class, zone)
+            totalWeight = totalWeight + weight
+            candidates[#candidates + 1] = { index = index, weight = weight }
+        end
     end
 
     jokeBag = {}
 
-    -- Weighted sampling without replacement. Every joke appears once per
-    -- complete bag, while local and opposing-faction jokes are favored.
+    -- Weighted sampling without replacement: every eligible joke appears once
+    -- in the cycle, with context-relevant entries shuffled toward the front.
     while #candidates > 0 do
         local roll = math.random() * totalWeight
         local chosen = #candidates
-
         for position = 1, #candidates do
             roll = roll - candidates[position].weight
             if roll <= 0 then
@@ -122,7 +158,6 @@ local function BuildJokeBag()
                 break
             end
         end
-
         local selected = table.remove(candidates, chosen)
         jokeBag[#jokeBag + 1] = selected.index
         totalWeight = totalWeight - selected.weight
@@ -131,22 +166,32 @@ local function BuildJokeBag()
     if #jokeBag > 1 and jokeBag[1] == lastJokeId then
         jokeBag[1], jokeBag[2] = jokeBag[2], jokeBag[1]
     end
+    bagContext = signature
 end
 
 local function GetNextJoke()
     local jokes = DJA.Jokes or {}
-
     if #jokes == 0 then
         return nil
     end
 
+    local _, _, _, _, currentContext = GetContext()
+    if bagContext ~= currentContext then
+        BuildJokeBag(cycleUsed)
+    end
+
     if #jokeBag == 0 then
+        cycleUsed = {}
         BuildJokeBag()
     end
 
     local index = table.remove(jokeBag, 1)
-    lastJokeId = index
+    if not index then
+        return nil
+    end
 
+    cycleUsed[index] = true
+    lastJokeId = index
     return jokes[index]
 end
 
@@ -214,7 +259,7 @@ end
 local function ShowHelp()
     Print("Type /joke to share a random joke with nearby players.")
     Print("Type /joke preview to see a joke privately.")
-    Print("Type /joke status to check detected faction and zone.")
+    Print("Type /joke status to check detected faction, race, class, and zone.")
     Print("Alternates: /dja or /dadjoke. Type /dja help for help.")
 end
 
