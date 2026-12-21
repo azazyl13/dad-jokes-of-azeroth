@@ -1,7 +1,7 @@
 -- Dad Jokes of Azeroth
--- Each entry carries editorial metadata for faction and zone-aware selection.
--- Fields: text, category, targetFaction (optional), zone (optional),
--- lore (editorial rationale), timeline ("current" or "speculation").
+-- Each entry carries editorial metadata for context-aware selection.
+-- Optional targets: targetFaction, targetRace, targetRaces, targetClass,
+-- targetClasses, and zone. lore and timeline are editorial reference fields.
 -- Keep every spoken line short enough for local /say.
 
 local ADDON_NAME, DJA = ...
@@ -127,6 +127,7 @@ DJA.Jokes = {
     },
     {
         text = "The dwarves say there's no such thing as too much ale. The healers say there's no such thing as a dwarf who agrees.",
+        targetRace = "Dwarf",
         category = "race",
         zone = "Dun Morogh",
         lore = "Good-natured dwarf and ale stereotype.",
@@ -156,6 +157,7 @@ DJA.Jokes = {
     },
     {
         text = "Why did the troll bring a machete to Stranglethorn? He heard the jungle was full of tangled business.",
+        targetRace = "Troll",
         category = "regional",
         zone = "Stranglethorn Vale",
         lore = "Dense Stranglethorn jungle and troll presence.",
@@ -199,6 +201,7 @@ DJA.Jokes = {
     },
     {
         text = "Why did the orc bring a whetstone to the battlefield? He wanted to make a cutting remark.",
+        targetRace = "Orc",
         category = "race",
         targetFaction = "Horde",
         lore = "Orc martial culture and weapon upkeep.",
@@ -220,48 +223,56 @@ DJA.Jokes = {
     },
     {
         text = "Why did the mage refuse to argue with a warlock? He didn't want the discussion to become a summoning contest.",
+        targetClasses = { "Mage", "Warlock" },
         category = "class",
         lore = "Mage and warlock spellcasting rivalry.",
         timeline = "current",
     },
     {
         text = "The paladin said his faith could move mountains. The miner asked if it could move this one by Tuesday.",
+        targetClass = "Paladin",
         category = "class",
         lore = "Paladin faith and the practical demands of mining.",
         timeline = "current",
     },
     {
         text = "A rogue told me he never takes what isn't his. Then he asked me to hold his collection of other people's purses.",
+        targetClass = "Rogue",
         category = "class",
         lore = "Rogue pickpocketing and stealthy reputation.",
         timeline = "current",
     },
     {
         text = "The hunter said his pet never disobeys. Then the pet ate the quest giver's lunch.",
+        targetClass = "Hunter",
         category = "class",
         lore = "Hunter pets and their tendency to cause trouble.",
         timeline = "current",
     },
     {
         text = "The druid said he was one with nature. Nature asked him to stop sleeping in the flower beds.",
+        targetClass = "Druid",
         category = "class",
         lore = "Druid affinity with nature and shapeshifting.",
         timeline = "current",
     },
     {
         text = "The warlock said his demon was very well behaved. The scorch marks on the inn ceiling suggest otherwise.",
+        targetClass = "Warlock",
         category = "class",
         lore = "Warlock demon summons and collateral damage.",
         timeline = "current",
     },
     {
         text = "The shaman asked the elements for directions. They gave him the cold shoulder, then a gust of wind.",
+        targetClass = "Shaman",
         category = "class",
         lore = "Shaman elemental communion.",
         timeline = "current",
     },
     {
         text = "The priest said he could heal any wound. The warrior asked if he could heal a wounded purse after repairs.",
+        targetClass = "Priest",
         category = "class",
         lore = "Priest healing and the cost of repairing armor.",
         timeline = "current",
@@ -340,6 +351,7 @@ DJA.Jokes = {
     },
     {
         text = "An orc told me the Horde never backs down. I asked if that included backing away from a cooking fire. He showed me his eyebrows.",
+        targetRace = "Orc",
         category = "race",
         targetFaction = "Horde",
         lore = "Orc toughness and a harmless cooking mishap.",
@@ -347,12 +359,14 @@ DJA.Jokes = {
     },
     {
         text = "A gnome's invention worked perfectly. It only exploded because the room was standing too close.",
+        targetRace = "Gnome",
         category = "race",
         lore = "Gnomish engineering and experimental mishaps.",
         timeline = "current",
     },
     {
         text = "A Tauren said he was going to the city for a little shopping. The shopkeeper had to raise the doorframe.",
+        targetRace = "Tauren",
         category = "race",
         lore = "Tauren stature and city architecture.",
         timeline = "current",
