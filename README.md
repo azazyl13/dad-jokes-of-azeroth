@@ -22,7 +22,7 @@ DJA lets players share a random joke with nearby players using local `/say`, or 
 
 Jokes are selected through a weighted shuffle bag. Zone-specific jokes, jokes aimed at the opposing faction, and jokes tagged for the character's race or class receive preference. Every entry remains available during a complete bag cycle.
 
-## 0.4.0-alpha features
+## 0.4.1-alpha features
 
 - Lore-tagged joke entries with editorial notes, categories, faction targets, zone tags, and timeline labels.
 - Faction-aware weighting: Alliance characters favor Horde-targeted jokes; Horde characters favor Alliance-targeted jokes.
@@ -30,10 +30,11 @@ Jokes are selected through a weighted shuffle bag. Zone-specific jokes, jokes ai
 - Player race and class detection, used by the joke selector as well as reported by `/joke status`.
 - Race-aware and class-aware weighting for jokes tagged with matching character metadata.
 - Context-sensitive reshuffling when faction, race, class, or zone changes, without repeating jokes already seen in the current cycle.
+- Private synthetic filter testing with `/joke test`; reset its sample with `/joke test reset`.
 - `/joke status` for checking detected faction, race, class, and zone.
 - A small **The Unthinkable Future** collection framed as rumors and unlikely prophecies, not events that have already happened.
 
-**Compatibility note:** Faction, race, class, and zone detection have been confirmed in the Forever client. The new race/class weighting and context-change shuffle behavior are the focus of 0.4.0-alpha testing.
+**Compatibility note:** Faction, race, class, and zone detection have been confirmed in the Forever client. The new race/class weighting and context-change shuffle behavior are the focus of live testing. `/joke test` provides a larger synthetic pool of labeled entries to make selection tendencies easier to observe.
 
 **Chat safety:** Public chat is sent only in direct response to a player-entered slash command, never from a timer or background event. Public chat may also be blocked during encounters or other communication-restricted activities.
 
