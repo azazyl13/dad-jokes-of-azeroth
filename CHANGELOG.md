@@ -2,6 +2,16 @@
 
 All notable changes to Dad Jokes of Azeroth will be documented here.
 
+## [0.3.1-alpha] - 2026-12-21
+
+### Added
+- Added runtime detection for the player's race and class using the classic-era `UnitRace` and `UnitClass` APIs.
+- Expanded `/joke status` to report faction, race, class, and current zone.
+- Detection calls fail safely and report `unavailable` if the client does not expose the expected API.
+
+### Compatibility
+- Race and class detection are implemented but still require live verification in the WoW: Forever client.
+
 ## [0.3.0-alpha] - 2026-12-21
 
 ### Added
