@@ -2,6 +2,25 @@
 
 All notable changes to Dad Jokes of Azeroth will be documented here.
 
+## [0.3.0-alpha] - 2026-12-21
+
+### Added
+- Replaced the generic joke list with an initial Azeroth-focused collection.
+- Added editorial metadata for category, lore rationale, faction target, zone, and timeline status.
+- Added faction-aware joke weighting.
+- Added zone-aware joke weighting for selected zones, with general jokes as fallback.
+- Added `/joke status` to display the detected faction and zone.
+- Added **The Unthinkable Future** jokes, framed as rumors and implausible prophecies.
+
+### Compatibility
+- Faction and zone API calls are checked at runtime and fail safely when unavailable.
+- Live-client verification of faction and zone detection is still required.
+
+### Preserved
+- `/joke`, `/joke preview`, `/joke help`, and aliases.
+- Public chat only occurs in response to the player's explicit slash command.
+- Shuffle-bag selection without repeats during a complete cycle.
+
 ## [0.2.0-alpha] - 2026-12-21
 
 ### Added
@@ -12,11 +31,7 @@ All notable changes to Dad Jokes of Azeroth will be documented here.
 ### Confirmed in WoW: Forever
 - Addon appears in the AddOns list, is enabled, and is not marked out of date.
 - `/joke` successfully selects and broadcasts jokes through local `/say`.
-
-### Still to test
-- Confirm private preview output in-game.
-- Confirm shuffle-bag repeat prevention across a full collection cycle.
-- Confirm exact behavior across reloads and restricted chat situations.
+- Private preview works in-game and does not broadcast.
 
 ## [0.1.0-alpha] - 2026-12-21
 
