@@ -1,28 +1,38 @@
 # Dad Jokes of Azeroth
 
-**A World of Warcraft: Forever addon bringing terrible dad jokes to the campfires of Azeroth.**
+**Terrible, lore-rooted jokes for the campfires and taverns of World of Warcraft: Forever.**
 
-Dad Jokes of Azeroth (DJA) lets players share a randomly selected joke with nearby players using the `/say` channel, or preview jokes privately in their own chat window.
+DJA lets players share a random joke with nearby players using local `/say`, or preview jokes privately in their own chat window.
 
-> **Status: early development / alpha.** The addon has been installed and tested in the WoW: Forever client. Public `/say` delivery is confirmed. Private preview was added in 0.2.0-alpha and still needs an in-game test.
+> **Status: early development / alpha.** The addon has been installed and tested in the WoW: Forever client. Public `/say` delivery and private preview are confirmed in-game. Faction and zone detection are newly added in 0.3.0-alpha and require live-client verification.
 
 ## Current target
 
 - Game: World of Warcraft: Forever
 - Client family: Camelot / Forever
 - Interface version: `16001`
-- Addon TOC: `DadJokesOfAzeroth_Forever.toc`
 
 ## Commands
 
 - `/joke` — tell a random joke in local `/say`.
-- `/joke preview` — display a joke only in your own chat window. This does not send a chat message.
+- `/joke preview` — display a joke only in your own chat window.
+- `/joke status` — show the faction and zone detected by the addon.
 - `/joke help` — show command help.
-- `/dja` or `/dadjoke` — alternate command aliases; these also accept `preview` and `help`.
+- `/dja` or `/dadjoke` — alternate command aliases.
 
-Jokes are selected from a shuffle bag to avoid repeats until the collection cycles. A private preview also advances the same joke sequence.
+Jokes are selected through a weighted shuffle bag. Zone-specific jokes and jokes aimed at the opposing faction are favored, while every entry remains available during a complete bag cycle.
 
-**Important:** WoW: Forever protects public chat actions. The addon sends only in direct response to a player-entered slash command, never from a timer or background event. Public chat may also be blocked during encounters or other communication-restricted activities.
+## 0.3.0-alpha features
+
+- Lore-tagged joke entries with editorial notes, categories, faction targets, zone tags, and timeline labels.
+- Faction-aware weighting: Alliance characters favor Horde-targeted jokes; Horde characters favor Alliance-targeted jokes.
+- Zone-aware weighting for selected zones, with general jokes as a fallback.
+- `/joke status` for checking detected faction and zone.
+- A small **The Unthinkable Future** collection framed as rumors and unlikely prophecies, not events that have already happened.
+
+**Compatibility note:** The faction and zone functions are checked at runtime. If the Forever client does not expose them, the addon falls back to general joke selection and reports the missing value in `/joke status`. Actual behavior must be confirmed in the Forever client.
+
+**Chat safety:** Public chat is sent only in direct response to a player-entered slash command, never from a timer or background event. Public chat may also be blocked during encounters or other communication-restricted activities.
 
 The `/joke` command is also a built-in emote command in WoW. This addon intentionally registers that command for its joke-sharing feature while loaded.
 
@@ -32,9 +42,7 @@ The `/joke` command is also a built-in emote command in WoW. This addon intentio
 2. Copy the `DadJokesOfAzeroth` folder into your WoW: Forever installation's `_forever_\\Interface\\AddOns\\` directory.
 3. Confirm the folder contains `DadJokesOfAzeroth_Forever.toc`, `Core.lua`, and `Jokes.lua`.
 4. Launch the game and enable **Dad Jokes of Azeroth** in the AddOns list.
-5. Enter the world and type `/joke preview` to test privately, or `/joke` to share publicly.
-
-If the addon is listed as out of date or does not load, tell us the exact client build shown by the launcher and any error message.
+5. Enter the world and type `/joke status`, then `/joke preview`.
 
 ## Project layout
 
@@ -49,17 +57,19 @@ DadJokesOfAzeroth/
 
 This is an independent community project and is not affiliated with or endorsed by Blizzard Entertainment or the WoW: Forever team.
 
-Bug reports, compatibility notes, and joke contributions are welcome through GitHub Issues and Pull Requests. Please keep submitted jokes suitable for general in-game chat.
+Bug reports, compatibility notes, and joke contributions are welcome through GitHub Issues and Pull Requests. Please keep submitted jokes suitable for general in-game chat and grounded in the Forever-era world.
 
 ## Roadmap
 
 - [x] Initial Forever addon scaffold
-- [x] Random joke selection with a shuffle bag (no repeats until the collection cycles)
-- [x] Confirm addon loads and public `/say` delivery works in the live client
-- [x] Add private joke preview command
-- [ ] Verify private preview output in the live client
-- [ ] Expand and review the joke library
-- [ ] Add settings and contribution guidance
+- [x] Public `/say` delivery confirmed in the live client
+- [x] Private joke preview confirmed in the live client
+- [x] Lore metadata and initial Azeroth-focused joke collection
+- [x] Faction-aware and zone-aware weighted selection implemented
+- [ ] Verify faction detection in the live Forever client
+- [ ] Verify zone detection in the live Forever client
+- [ ] Review joke quality and expand lore coverage
+- [ ] Verify full shuffle-bag cycle in-game
 - [ ] Prepare a tagged release and CurseForge project page
 
 See [CHANGELOG.md](CHANGELOG.md) for development notes.
