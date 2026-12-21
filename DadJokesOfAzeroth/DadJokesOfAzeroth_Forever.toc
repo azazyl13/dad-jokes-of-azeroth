@@ -2,7 +2,7 @@
 ## Title: Dad Jokes of Azeroth
 ## Notes: Terrible jokes for the campfires of Azeroth.
 ## Author: azazyl13
-## Version: 0.1.0-alpha
+## Version: 0.2.0-alpha
 ## X-Website: https://github.com/azazyl13/dad-jokes-of-azeroth
 ## X-Category: Chat
 ## DefaultState: enabled
