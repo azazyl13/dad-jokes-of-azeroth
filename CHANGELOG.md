@@ -2,6 +2,19 @@
 
 All notable changes to Dad Jokes of Azeroth will be documented here.
 
+## [0.4.1-alpha] - 2026-12-21
+
+### Added
+- Added a private synthetic selection test with a large pool of labeled entries.
+- `/joke test` previews one synthetic label using the same faction, race, class, and zone weighting as real jokes.
+- `/joke test reset` starts a fresh synthetic sample.
+- The pool contains faction-targeted, race-targeted, class-targeted, zone-specific, and generic entries.
+- Test previews do not consume or alter the real joke shuffle bag and never send public chat.
+
+### Testing
+- Repeated `/joke test` previews make selection tendencies easier to observe.
+- Weighting and context changes still require live observation.
+
 ## [0.4.0-alpha] - 2026-12-21
 
 ### Added
