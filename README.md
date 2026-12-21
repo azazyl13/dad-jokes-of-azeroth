@@ -4,7 +4,7 @@
 
 DJA lets players share a random joke with nearby players using local `/say`, or preview jokes privately in their own chat window.
 
-> **Status: early development / alpha.** The addon has been installed and tested in the WoW: Forever client. Public `/say` delivery and private preview are confirmed in-game. Faction and zone detection are newly added in 0.3.0-alpha and require live-client verification.
+> **Status: early development / alpha.** The addon has been installed and tested in the WoW: Forever client. Public `/say` delivery and private preview are confirmed in-game. Faction and zone detection were added in 0.3.0-alpha. Race and class detection were added in 0.3.1-alpha. All four require live-client verification.
 
 ## Current target
 
@@ -16,21 +16,22 @@ DJA lets players share a random joke with nearby players using local `/say`, or 
 
 - `/joke` — tell a random joke in local `/say`.
 - `/joke preview` — display a joke only in your own chat window.
-- `/joke status` — show the faction and zone detected by the addon.
+- `/joke status` — show the faction, race, class, and zone detected by the addon.
 - `/joke help` — show command help.
 - `/dja` or `/dadjoke` — alternate command aliases.
 
 Jokes are selected through a weighted shuffle bag. Zone-specific jokes and jokes aimed at the opposing faction are favored, while every entry remains available during a complete bag cycle.
 
-## 0.3.0-alpha features
+## 0.3.1-alpha features
 
 - Lore-tagged joke entries with editorial notes, categories, faction targets, zone tags, and timeline labels.
 - Faction-aware weighting: Alliance characters favor Horde-targeted jokes; Horde characters favor Alliance-targeted jokes.
 - Zone-aware weighting for selected zones, with general jokes as a fallback.
-- `/joke status` for checking detected faction and zone.
+- Player race and class detection, currently reported by `/joke status` for compatibility testing.
+- `/joke status` for checking detected faction, race, class, and zone.
 - A small **The Unthinkable Future** collection framed as rumors and unlikely prophecies, not events that have already happened.
 
-**Compatibility note:** The faction and zone functions are checked at runtime. If the Forever client does not expose them, the addon falls back to general joke selection and reports the missing value in `/joke status`. Actual behavior must be confirmed in the Forever client.
+**Compatibility note:** The faction, race, class, and zone functions are checked at runtime. If the Forever client does not expose them, the addon falls back to general joke selection and reports the missing value in `/joke status`. Actual behavior must be confirmed in the Forever client.
 
 **Chat safety:** Public chat is sent only in direct response to a player-entered slash command, never from a timer or background event. Public chat may also be blocked during encounters or other communication-restricted activities.
 
@@ -67,6 +68,8 @@ Bug reports, compatibility notes, and joke contributions are welcome through Git
 - [x] Lore metadata and initial Azeroth-focused joke collection
 - [x] Faction-aware and zone-aware weighted selection implemented
 - [ ] Verify faction detection in the live Forever client
+- [ ] Verify race detection in the live Forever client
+- [ ] Verify class detection in the live Forever client
 - [ ] Verify zone detection in the live Forever client
 - [ ] Review joke quality and expand lore coverage
 - [ ] Verify full shuffle-bag cycle in-game
