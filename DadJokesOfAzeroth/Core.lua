@@ -49,6 +49,18 @@ local function GetNextJoke()
     return jokes[index]
 end
 
+local function PreviewJoke()
+    local joke = GetNextJoke()
+    if not joke then
+        Print("The joke book is empty. Something has gone terribly pun-ful.")
+        return
+    end
+
+    -- AddMessage writes directly to this player's chat frame. It does not
+    -- send a chat event or broadcast anything to other players.
+    DEFAULT_CHAT_FRAME:AddMessage("|cff69ccf0[DJA Preview]|r " .. joke)
+end
+
 local function TellJoke()
     local chatInfo = C_ChatInfo
 
@@ -83,6 +95,7 @@ end
 
 local function ShowHelp()
     Print("Type /joke to share a random joke with nearby players.")
+    Print("Type /joke preview to see a joke privately in your chat window.")
     Print("Alternates: /dja or /dadjoke. Type /dja help to see this message.")
 end
 
@@ -91,10 +104,13 @@ local function HandleCommand(message)
 
     if argument == "help" then
         ShowHelp()
-        return
+    elseif argument == "preview" then
+        PreviewJoke()
+    elseif argument == "" then
+        TellJoke()
+    else
+        ShowHelp()
     end
-
-    TellJoke()
 end
 
 -- /joke is a built-in emote command. We intentionally replace its handler
@@ -107,4 +123,4 @@ SLASH_DADJOKES1 = "/dja"
 SLASH_DADJOKES2 = "/dadjoke"
 SlashCmdList["DADJOKES"] = HandleCommand
 
-Print("loaded. Type /joke to share a terrible joke!");
+Print("loaded. Type /joke to share a terrible joke, or /joke preview to preview one privately!");
