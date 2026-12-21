@@ -4,7 +4,7 @@ DJA = DJA or {}
 
 local PREFIX = "|cffd7a64aDad Jokes of Azeroth|r"
 local jokeBag = {}
-local lastJokeIndex = nil
+local lastJokeId = nil
 local lastSentAt = 0
 local SEND_COOLDOWN = 2
 
@@ -12,22 +12,97 @@ local function Print(message)
     DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. ": " .. message)
 end
 
-local function ShuffleJokeBag()
+local function GetPlayerFaction()
+    if type(UnitFactionGroup) == "function" then
+        local ok, faction = pcall(UnitFactionGroup, "player")
+        if ok and (faction == "Alliance" or faction == "Horde") then
+            return faction
+        end
+    end
+    return nil
+end
+
+local function GetPlayerZone()
+    local zone = nil
+
+    if type(GetRealZoneText) == "function" then
+        local ok, value = pcall(GetRealZoneText)
+        if ok and type(value) == "string" and value ~= "" then
+            zone = value
+        end
+    end
+
+    if not zone and type(GetZoneText) == "function" then
+        local ok, value = pcall(GetZoneText)
+        if ok and type(value) == "string" and value ~= "" then
+            zone = value
+        end
+    end
+
+    return zone
+end
+
+local function GetJokeWeight(joke, faction, zone)
+    local weight = 1
+
+    if joke.zone and zone and joke.zone == zone then
+        weight = weight + 10
+    end
+
+    if joke.targetFaction then
+        if faction == "Alliance" and joke.targetFaction == "Horde" then
+            weight = weight + 5
+        elseif faction == "Horde" and joke.targetFaction == "Alliance" then
+            weight = weight + 5
+        elseif faction and joke.targetFaction == faction then
+            weight = weight + 0.25
+        end
+    else
+        weight = weight + 2
+    end
+
+    return weight
+end
+
+local function BuildJokeBag()
     local jokes = DJA.Jokes or {}
-    jokeBag = {}
+    local faction = GetPlayerFaction()
+    local zone = GetPlayerZone()
+    local candidates = {}
+    local totalWeight = 0
 
     for index = 1, #jokes do
-        jokeBag[index] = index
+        local joke = jokes[index]
+        local weight = GetJokeWeight(joke, faction, zone)
+        totalWeight = totalWeight + weight
+        candidates[#candidates + 1] = {
+            index = index,
+            weight = weight,
+        }
     end
 
-    -- Fisher-Yates shuffle.
-    for index = #jokeBag, 2, -1 do
-        local swapIndex = math.random(index)
-        jokeBag[index], jokeBag[swapIndex] = jokeBag[swapIndex], jokeBag[index]
+    jokeBag = {}
+
+    -- Weighted sampling without replacement. Every joke appears once per
+    -- complete bag, while local and opposing-faction jokes are favored.
+    while #candidates > 0 do
+        local roll = math.random() * totalWeight
+        local chosen = #candidates
+
+        for position = 1, #candidates do
+            roll = roll - candidates[position].weight
+            if roll <= 0 then
+                chosen = position
+                break
+            end
+        end
+
+        local selected = table.remove(candidates, chosen)
+        jokeBag[#jokeBag + 1] = selected.index
+        totalWeight = totalWeight - selected.weight
     end
 
-    -- Avoid repeating the last joke when a fresh bag is created.
-    if #jokeBag > 1 and jokeBag[1] == lastJokeIndex then
+    if #jokeBag > 1 and jokeBag[1] == lastJokeId then
         jokeBag[1], jokeBag[2] = jokeBag[2], jokeBag[1]
     end
 end
@@ -40,25 +115,32 @@ local function GetNextJoke()
     end
 
     if #jokeBag == 0 then
-        ShuffleJokeBag()
+        BuildJokeBag()
     end
 
     local index = table.remove(jokeBag, 1)
-    lastJokeIndex = index
+    lastJokeId = index
 
     return jokes[index]
 end
 
+local function GetJokeText(joke)
+    if type(joke) == "table" then
+        return joke.text
+    end
+    return joke
+end
+
 local function PreviewJoke()
     local joke = GetNextJoke()
-    if not joke then
+    local text = joke and GetJokeText(joke)
+
+    if not text then
         Print("The joke book is empty. Something has gone terribly pun-ful.")
         return
     end
 
-    -- AddMessage writes directly to this player's chat frame. It does not
-    -- send a chat event or broadcast anything to other players.
-    DEFAULT_CHAT_FRAME:AddMessage("|cff69ccf0[DJA Preview]|r " .. joke)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff69ccf0[DJA Preview]|r " .. text)
 end
 
 local function TellJoke()
@@ -81,22 +163,30 @@ local function TellJoke()
     end
 
     local joke = GetNextJoke()
-    if not joke then
+    local text = joke and GetJokeText(joke)
+
+    if not text then
         Print("The joke book is empty. Something has gone terribly pun-ful.")
         return
     end
 
-    -- This is called only from the player's explicit slash-command action.
-    -- Forever requires a hardware event for SAY; live-client testing will
-    -- confirm whether this slash-command path satisfies that requirement.
-    chatInfo.SendChatMessage(joke, "SAY")
+    -- Public chat is sent only in direct response to the player's slash command.
+    chatInfo.SendChatMessage(text, "SAY")
     lastSentAt = now
+end
+
+local function ShowStatus()
+    local faction = GetPlayerFaction() or "unavailable"
+    local zone = GetPlayerZone() or "unavailable"
+    Print("Detected faction: " .. faction .. " | Zone: " .. zone)
+    Print("Joke collection: " .. tostring(#(DJA.Jokes or {})) .. " lore-tagged entries.")
 end
 
 local function ShowHelp()
     Print("Type /joke to share a random joke with nearby players.")
-    Print("Type /joke preview to see a joke privately in your chat window.")
-    Print("Alternates: /dja or /dadjoke. Type /dja help to see this message.")
+    Print("Type /joke preview to see a joke privately.")
+    Print("Type /joke status to check detected faction and zone.")
+    Print("Alternates: /dja or /dadjoke. Type /dja help for help.")
 end
 
 local function HandleCommand(message)
@@ -106,6 +196,8 @@ local function HandleCommand(message)
         ShowHelp()
     elseif argument == "preview" then
         PreviewJoke()
+    elseif argument == "status" then
+        ShowStatus()
     elseif argument == "" then
         TellJoke()
     else
@@ -113,14 +205,11 @@ local function HandleCommand(message)
     end
 end
 
--- /joke is a built-in emote command. We intentionally replace its handler
--- while this addon is loaded, following the standard WoW slash-command API.
 SLASH_joke1 = "/joke"
 SlashCmdList["joke"] = HandleCommand
 
--- Addon-specific aliases remain available if another addon claims /joke.
 SLASH_DADJOKES1 = "/dja"
 SLASH_DADJOKES2 = "/dadjoke"
 SlashCmdList["DADJOKES"] = HandleCommand
 
-Print("loaded. Type /joke to share a terrible joke, or /joke preview to preview one privately!");
+Print("loaded. Type /joke, /joke preview, or /joke status.");
