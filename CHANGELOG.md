@@ -2,6 +2,24 @@
 
 All notable changes to Dad Jokes of Azeroth will be documented here.
 
+## [0.4.0-alpha] - 2026-12-21
+
+### Added
+- Added race-aware and class-aware joke metadata and weighting.
+- Race and class jokes receive a relevance boost for matching characters.
+- Added context-sensitive bag rebuilding when faction, race, class, or zone changes.
+- Context changes reshuffle only jokes not yet seen in the current full collection cycle.
+
+### Preserved
+- Zone and opposing-faction preferences.
+- Weighted shuffle-bag selection without repeats during a complete cycle.
+- Every joke remains eligible, including general jokes.
+- Public chat is sent only in direct response to the player's slash command.
+
+### Testing
+- Race, class, faction, and zone detection are confirmed in the live WoW: Forever client.
+- New selection weighting and context-change behavior require live testing.
+
 ## [0.3.1-alpha] - 2026-12-21
 
 ### Added
