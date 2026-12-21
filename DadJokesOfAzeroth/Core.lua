@@ -42,6 +42,32 @@ local function GetPlayerZone()
     return zone
 end
 
+-- UnitRace and UnitClass return localized and English names on the
+-- classic-era API. Prefer English names for stable metadata matching.
+local function GetPlayerRace()
+    if type(UnitRace) ~= "function" then
+        return nil
+    end
+
+    local ok, localizedName, englishName = pcall(UnitRace, "player")
+    if ok then
+        return englishName or localizedName
+    end
+    return nil
+end
+
+local function GetPlayerClass()
+    if type(UnitClass) ~= "function" then
+        return nil
+    end
+
+    local ok, localizedName, englishName = pcall(UnitClass, "player")
+    if ok then
+        return englishName or localizedName
+    end
+    return nil
+end
+
 local function GetJokeWeight(joke, faction, zone)
     local weight = 1
 
@@ -177,8 +203,11 @@ end
 
 local function ShowStatus()
     local faction = GetPlayerFaction() or "unavailable"
+    local race = GetPlayerRace() or "unavailable"
+    local class = GetPlayerClass() or "unavailable"
     local zone = GetPlayerZone() or "unavailable"
-    Print("Detected faction: " .. faction .. " | Zone: " .. zone)
+    Print("Detected faction: " .. faction .. " | Race: " .. race .. " | Class: " .. class)
+    Print("Detected zone: " .. zone)
     Print("Joke collection: " .. tostring(#(DJA.Jokes or {})) .. " lore-tagged entries.")
 end
 
