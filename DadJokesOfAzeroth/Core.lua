@@ -195,6 +195,119 @@ local function GetNextJoke()
     return jokes[index]
 end
 
+-- Synthetic selection-test pool. These are labels, not real jokes.
+local testPool = nil
+local testBag = {}
+local testCycleUsed = {}
+local testBagContext = nil
+local testLastId = nil
+
+local function AddTestEntries(pool, count, metadata, label)
+    for index = 1, count do
+        local entry = {}
+        for key, value in pairs(metadata) do
+            entry[key] = value
+        end
+        entry.testLabel = label
+        pool[#pool + 1] = entry
+    end
+end
+
+local function BuildTestPool()
+    local pool = {}
+    local factionCategories = { "political", "regional", "military", "cultural" }
+    local races = { "Human", "Dwarf", "Night Elf", "Gnome", "Orc", "Undead", "Tauren", "Troll" }
+    local classes = { "Warrior", "Paladin", "Hunter", "Rogue", "Priest", "Shaman", "Mage", "Warlock", "Druid" }
+    local zones = { "Westfall", "Wetlands", "Elwynn Forest", "Dun Morogh", "Tirisfal Glades", "Stranglethorn Vale", "The Barrens" }
+    local genericCategories = { "wildlife", "tradeskill", "profession", "adventurer", "tavern", "travel" }
+
+    for _, faction in ipairs({ "Alliance", "Horde" }) do
+        for _, category in ipairs(factionCategories) do
+            AddTestEntries(pool, 25, { targetFaction = faction, category = category },
+                "pokes at " .. faction .. " | " .. category)
+        end
+    end
+    for _, race in ipairs(races) do
+        AddTestEntries(pool, 20, { targetRace = race, category = "race" },
+            race .. "-targeted race joke")
+    end
+    for _, class in ipairs(classes) do
+        AddTestEntries(pool, 20, { targetClass = class, category = "class" },
+            class .. "-targeted class joke")
+    end
+    for _, zone in ipairs(zones) do
+        AddTestEntries(pool, 20, { zone = zone, category = "regional" },
+            zone .. " regional joke")
+    end
+    for _, category in ipairs(genericCategories) do
+        AddTestEntries(pool, 20, { category = category },
+            "generic " .. category .. " joke")
+    end
+    return pool
+end
+
+local function BuildTestBag(excluded)
+    local faction, race, class, zone, signature = GetContext()
+    local candidates = {}
+    local totalWeight = 0
+    for index = 1, #testPool do
+        if not excluded or not excluded[index] then
+            local weight = GetJokeWeight(testPool[index], faction, race, class, zone)
+            totalWeight = totalWeight + weight
+            candidates[#candidates + 1] = { index = index, weight = weight }
+        end
+    end
+    testBag = {}
+    while #candidates > 0 do
+        local roll = math.random() * totalWeight
+        local chosen = #candidates
+        for position = 1, #candidates do
+            roll = roll - candidates[position].weight
+            if roll <= 0 then
+                chosen = position
+                break
+            end
+        end
+        local selected = table.remove(candidates, chosen)
+        testBag[#testBag + 1] = selected.index
+        totalWeight = totalWeight - selected.weight
+    end
+    if #testBag > 1 and testBag[1] == testLastId then
+        testBag[1], testBag[2] = testBag[2], testBag[1]
+    end
+    testBagContext = signature
+end
+
+local function PreviewSelectionTest(reset)
+    if not testPool then
+        testPool = BuildTestPool()
+    end
+    if reset then
+        testBag = {}
+        testCycleUsed = {}
+        testBagContext = nil
+        testLastId = nil
+        Print("Synthetic selection test reset. The next preview starts a fresh sample.")
+        return
+    end
+    local _, _, _, _, currentContext = GetContext()
+    if testBagContext ~= currentContext then
+        BuildTestBag(testCycleUsed)
+    end
+    if #testBag == 0 then
+        testCycleUsed = {}
+        BuildTestBag()
+    end
+    local index = table.remove(testBag, 1)
+    if not index then
+        Print("Synthetic selection pool is empty.")
+        return
+    end
+    testCycleUsed[index] = true
+    testLastId = index
+    DEFAULT_CHAT_FRAME:AddMessage("|cffffcc00[DJA FILTER TEST]|r " .. testPool[index].testLabel)
+end
+
 local function GetJokeText(joke)
     if type(joke) == "table" then
         return joke.text
@@ -260,6 +373,7 @@ local function ShowHelp()
     Print("Type /joke to share a random joke with nearby players.")
     Print("Type /joke preview to see a joke privately.")
     Print("Type /joke status to check detected faction, race, class, and zone.")
+    Print("Type /joke test for a synthetic filter label; /joke test reset starts a fresh sample.")
     Print("Alternates: /dja or /dadjoke. Type /dja help for help.")
 end
 
@@ -272,6 +386,10 @@ local function HandleCommand(message)
         PreviewJoke()
     elseif argument == "status" then
         ShowStatus()
+    elseif argument == "test" then
+        PreviewSelectionTest(false)
+    elseif argument == "test reset" then
+        PreviewSelectionTest(true)
     elseif argument == "" then
         TellJoke()
     else
