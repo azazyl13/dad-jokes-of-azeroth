@@ -2,6 +2,22 @@
 
 All notable changes to Dad Jokes of Azeroth will be documented here.
 
+## [0.2.0-alpha] - 2026-12-21
+
+### Added
+- `/joke preview` displays the next joke locally in the player's chat frame without broadcasting it.
+- `/joke help` lists the available commands.
+- Preview output has a distinct color label.
+
+### Confirmed in WoW: Forever
+- Addon appears in the AddOns list, is enabled, and is not marked out of date.
+- `/joke` successfully selects and broadcasts jokes through local `/say`.
+
+### Still to test
+- Confirm private preview output in-game.
+- Confirm shuffle-bag repeat prevention across a full collection cycle.
+- Confirm exact behavior across reloads and restricted chat situations.
+
 ## [0.1.0-alpha] - 2026-12-21
 
 ### Added
@@ -11,8 +27,3 @@ All notable changes to Dad Jokes of Azeroth will be documented here.
 - Initial joke collection.
 - Shuffle-bag selection to avoid repeats until the collection cycles.
 - Chat-lockdown check and a short send cooldown.
-
-### Testing needed
-- Confirm addon loads in the current WoW: Forever client.
-- Confirm the addon successfully claims `/joke` over the built-in emote command.
-- Confirm a player-entered slash command is accepted as the required hardware event for `SAY`.
